@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hockey Props Dashboard · NHL + Liiga</title>
+<style>
+:root{--bg:#070b14;--card:#101827;--line:#1e2d44;--text:#e9eef7;--muted:#8fa1bb;--green:#2ee6a8;--amber:#ffc857;--red:#ff6b7a;--blue:#5aa9ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;background:radial-gradient(1100px 600px at 20% -10%,#10223c,#070b14 60%);color:var(--text);min-height:100vh;padding:22px}
+.wrap{max-width:1400px;margin:auto}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+h1{font-size:28px;letter-spacing:-.7px}h1 span{color:var(--green)}
+.sub{font-size:12px;color:var(--muted);margin-top:6px}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrls select,.ctrls input[type=date]{background:#101c2c;border:1px solid #2a4160;color:var(--text);padding:9px 11px;border-radius:9px;font-size:12px;font-weight:700;color-scheme:dark}
+.ibtn{background:#142238;border:1px solid #2a4160;color:#cfe0f6;padding:9px 11px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer}
+.ibtn:hover{border-color:var(--green);color:var(--green)}
+.live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#9db2cc;padding:0 4px}
+.ld{width:8px;height:8px;border-radius:50%;background:#70839d}.ld.on{background:var(--green);box-shadow:0 0 10px var(--green)}.ld.err{background:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:linear-gradient(180deg,#101827,#0c1320);border:1px solid var(--line);border-radius:14px;padding:13px}
+.stat .k{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:800}
+.stat .v{font-size:23px;font-weight:800;margin-top:5px}.stat .s{font-size:10px;color:var(--muted);margin-top:2px}
+.green{color:var(--green)}.amber{color:var(--amber)}.blue{color:var(--blue)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.ph{padding:14px 16px;border-bottom:1px solid var(--line);background:#0c1421;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ph h2{font-size:15px}.ph p{font-size:10px;color:var(--muted);margin-top:3px}
+.tag{font-size:8px;font-weight:800;letter-spacing:1px;color:#9cb3cf;background:#132137;border:1px solid #243a56;padding:4px 6px;border-radius:5px;white-space:nowrap}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:11px 14px;border-bottom:1px solid var(--line);background:#0c1421;align-items:center}
+.tab{border:1px solid var(--line);background:#111c2d;color:#cbd7e9;padding:6px 11px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--green);color:#04110d;border-color:var(--green)}
+.tg{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;margin-left:auto}.tg+.tg{margin-left:0}.tg input{accent-color:var(--green)}
+.th,.row{display:grid;grid-template-columns:2.2fr .8fr .7fr 1.1fr .7fr .7fr 64px;gap:8px;align-items:center}
+.th{padding:9px 14px;background:#0a111c;color:#7f91aa;font-size:9px;text-transform:uppercase;letter-spacing:1px;font-weight:800;border-bottom:1px solid var(--line)}
+.row{padding:12px 14px;border-bottom:1px solid #162237;font-size:12px}
+.row:hover{background:#122033}.row.sel{background:linear-gradient(90deg,#0f2c25,#101b29);box-shadow:inset 3px 0 0 var(--green)}
+.nm{font-weight:800;font-size:13px}.nm small{color:#7186a2;font-weight:600;font-size:10px;margin-left:4px}
+.mk{font-weight:700;color:#d7e2f2;margin-top:3px}.bk{font-size:10px;color:var(--muted);margin-top:2px}
+.big{font-size:15px;font-weight:800}.mini{font-size:9px;color:var(--muted);margin-top:2px}
+.dots{display:flex;gap:2px;margin-top:2px}.dots i{width:7px;height:12px;border-radius:2px;background:#1c2d46}.dots i.h{background:var(--green)}
+.addb{background:#14263d;border:1px solid #284568;color:#cfe2f8;border-radius:7px;padding:6px 7px;font-size:10px;font-weight:800;cursor:pointer}
+.addb:hover{border-color:var(--green);color:var(--green)}.addb.on{background:var(--green);color:#04110d;border-color:var(--green)}
+.empty{color:var(--muted);font-size:12px;text-align:center;padding:24px 10px;line-height:1.6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.games,.picks{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px}
+.gc{background:#0d1624;border:1px solid #1b2c43;border-radius:10px;padding:11px}
+.gt{display:flex;justify-content:space-between;font-size:10px;color:#9bb0ca;font-weight:800;border-bottom:1px solid #1b2c43;padding-bottom:6px;margin-bottom:6px}
+.gt span:last-child{color:#6f84a0;font-weight:600}
+.gl{font-size:10px;color:#9eb2cb;padding:2px 0;display:flex;justify-content:space-between;gap:6px}.gl b{color:#dbe8f9}
+.gn{font-size:9px;color:#8fd9bf;margin-top:5px;font-weight:700}
+.ob{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.obtn{background:#111f31;border:1px solid #223956;border-radius:6px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;color:#dbe7f7}
+.obtn small{display:block;font-size:7px;color:var(--muted);font-weight:600;margin-bottom:1px}.obtn:hover{border-color:var(--green)}.obtn.on{background:#103a2e;border-color:var(--green);color:var(--green)}
+.pk{background:#0d1624;border:1px solid #1b2c43;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.pk b{font-size:12px}.pk small{font-size:9px;color:var(--muted)}
+.tr,.thd{display:grid;grid-template-columns:26px 1fr 34px 44px;gap:6px;align-items:center;padding:7px 14px}
+.thd{font-size:8px;color:#788ca7;text-transform:uppercase;font-weight:800;letter-spacing:.8px}
+.tr{border-top:1px solid #152239;font-size:11px;cursor:pointer}.tr:hover,.tr.on{background:#122033}.tr b{display:block}.tr small{color:var(--muted);font-size:9px}
+.nu{text-align:center;font-weight:700}
+.bld{padding:13px 14px;border-top:1px solid var(--line);background:#0b1320}
+.ctl{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px}
+.ctl label{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:800}
+.ctl select,.ctl input{width:100%;margin-top:4px;background:#101c2c;border:1px solid #243a56;color:var(--text);padding:7px;border-radius:7px;font-size:10px;font-weight:700}
+.rb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.rb div{background:#101c2c;border:1px solid #1d3048;border-radius:8px;padding:8px}.rb small{font-size:7px;color:var(--muted);font-weight:800}.rb b{display:block;font-size:16px;color:var(--green);margin-top:3px}
+.btn{width:100%;padding:10px;border:0;border-radius:8px;font-weight:800;cursor:pointer;font-size:11px;margin-top:7px}.btn.m{background:var(--green);color:#04110d}.btn.g{background:#152238;color:#c9d8ec;border:1px solid #263b58}
+.slip{position:sticky;top:16px;background:linear-gradient(180deg,#111d2e,#0b121e);border:1px solid #263b58;border-radius:16px;overflow:hidden}
+.sh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.sh h2{font-size:14px}
+.cnt{background:#172942;color:#a9c8ef;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800}
+.sb{padding:10px 16px;min-height:120px;max-height:340px;overflow:auto}
+.leg{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed #1e2e46;font-size:11px}.leg b{display:block}.leg small{color:var(--muted);display:block}
+.rm{cursor:pointer;color:#7186a2;padding:0 4px}.rm:hover{color:var(--red)}
+.sf{padding:14px 16px;border-top:1px solid var(--line);background:#0a111b}
+.st{display:flex;align-items:center;gap:8px;margin-bottom:9px}.st label{font-size:9px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.st input{flex:1;background:#0d1726;border:1px solid #243a57;color:var(--text);border-radius:8px;padding:8px;font-size:13px;font-weight:700;width:60px}
+.kv{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:5px 0}.kv strong{color:var(--text)}
+.rt{display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:11px;border-top:1px solid #22324a}.rt span{font-size:9px;color:var(--muted);font-weight:800;text-transform:uppercase}.rt b{font-size:22px;color:var(--green)}
+.warn{font-size:10px;color:var(--amber);background:#2a2412;border:1px solid #4a3d16;border-radius:7px;padding:6px 8px;margin-top:8px;display:none}
+.note{background:#0d1522;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--muted);font-size:10px;line-height:1.6}
+.foot{padding:10px 16px;color:#6f829c;font-size:9px;line-height:1.5;border-top:1px solid var(--line);background:#080e17}
+.toast{position:fixed;right:20px;bottom:20px;background:#102a23;border:1px solid #1e5a49;color:#bff5e1;padding:9px 13px;border-radius:9px;font-size:11px;font-weight:700;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:9}.toast.show{opacity:1;transform:none}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}.slip{position:static}.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){body{padding:12px}.th{display:none}.row{grid-template-columns:1.6fr .8fr 64px}.row .hm{display:none}.games,.picks{grid-template-columns:1fr}h1{font-size:22px}.ctl{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Hockey <span>Props Dashboard</span></h1>
+    <div class="sub" id="sub">Decimal odds · L10 hit rates · shared bet slip</div>
+  </div>
+  <div class="ctrls">
+    <select id="league"><option value="nhl">🏒 NHL</option><option value="liiga">🇫🇮 Liiga</option></select>
+    <button class="ibtn" id="prev">‹</button>
+    <input type="date" id="date">
+    <button class="ibtn" id="next">›</button>
+    <button class="ibtn" id="today">Today</button>
+    <div class="live"><span class="ld" id="ld"></span><span id="ls">Embedded data</span></div>
+    <button class="ibtn" id="refresh">Refresh</button>
+  </div>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<div class="layout">
+<div>
+  <div class="panel" id="propsPanel">
+    <div class="ph"><div><h2>Player Props</h2><p>Probability = 50/50 blend of L10 hit rate and book-implied probability · edge = probability − implied</p></div><span class="tag" id="propTag">0 PROPS</span></div>
+    <div class="toolbar" id="tabs"></div>
+    <div class="th"><div>Player / market</div><div>Decimal</div><div class="hm">Prob.</div><div class="hm">Last 10</div><div class="hm">Implied</div><div class="hm">Edge</div><div></div></div>
+    <div id="rows"></div>
+  </div>
+
+  <div class="panel" id="analystPanel">
+    <div class="ph"><div><h2>Analyst Picks</h2><p>Most-cited tips without a posted price · you enter the decimal odds when adding</p></div><span class="tag">TIPS</span></div>
+    <div class="picks" id="analyst"></div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><div><h2 id="gTitle">Games</h2><p id="gSub">Matchups, projected goalies and team markets</p></div><span class="tag" id="gTag">0 GAMES</span></div>
+    <div class="games" id="games"></div>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <div class="ph"><div><h2>Top 10 in Points</h2><p>Tap a player to load the builder</p></div><span class="tag">LEADERS</span></div>
+      <div class="thd"><div>#</div><div>Player</div><div>G</div><div>PTS</div></div>
+      <div id="leaders"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div><h2>Point / Goal Builder</h2><p>Poisson model on season rate per game</p></div><span class="tag">MODEL</span></div>
+      <div class="bld">
+        <div class="ctl">
+          <label>Player<select id="bP"></select></label>
+          <label>Market<select id="bM"><option value="pts">Points</option><option value="g">Goals</option></select></label>
+          <label>Line<select id="bL"><option value="0.5">Over 0.5</option><option value="1.5">Over 1.5</option><option value="2.5">Over 2.5</option></select></label>
+          <label>Book odds<input id="bO" type="number" step="0.01" min="1.01" placeholder="optional"></label>
+        </div>
+        <div class="rb"><div><small>PROBABILITY</small><b id="bPr">—</b></div><div><small>FAIR ODDS</small><b id="bF">—</b></div><div><small>RATE / GP</small><b id="bR">—</b></div></div>
+        <button class="btn m" id="bAdd">Add player prop to slip</button>
+        <div style="font-size:8px;color:var(--muted);margin-top:6px">Without book odds the slip uses the model's fair decimal price.</div>
+      </div>
+    </div>
+  </div>
+  <div class="note">Probabilities are simple form-based estimates, not bookmaker prices or guarantees. Lines move quickly and goalie news changes totals, so re-check the price at your book before betting. Bet responsibly.</div>
+</div>
+
+<aside class="slip">
+  <div class="sh"><h2>Bet Slip</h2><span class="cnt" id="cnt">0 legs</span></div>
+  <div class="sb" id="legs"></div>
+  <div class="sf">
+    <div class="st"><label>Stake</label><input id="stake" type="number" min="1" value="10"></div>
+    <div class="kv"><span>Combined odds</span><strong id="cOdds">—</strong></div>
+    <div class="kv"><span>Combined probability</span><strong id="cProb">—</strong></div>
+    <div class="rt"><span>Potential return</span><b id="pay">0.00</b></div>
+    <div class="warn" id="warn">Two or more legs come from the same game, so they are correlated and the combined probability is optimistic.</div>
+    <button class="btn m" id="bestValue">Load best value 3</button>
+    <button class="btn g" id="bestPlus">Load best +odds 3</button>
+    <button class="btn g" id="clear">Clear slip</button>
+  </div>
+  <div class="foot">Odds are illustrative until live prices load. Check your book before betting. If gambling stops being fun, seek help in your country.</div>
+</aside>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"leaders": {"nhl": [{"p": "Connor McDavid", "t": "EDM", "gp": 36, "g": 22, "pts": 75}, {"p": "Leon Draisaitl", "t": "EDM", "gp": 36, "g": 29, "pts": 60}, {"p": "Kirill Kaprizov", "t": "MIN", "gp": 34, "g": 21, "pts": 52}, {"p": "Evan Bouchard", "t": "EDM", "gp": 36, "g": 13, "pts": 52}, {"p": "Macklin Celebrini", "t": "SJS", "gp": 36, "g": 15, "pts": 50}, {"p": "Jack Hughes", "t": "NJD", "gp": 34, "g": 16, "pts": 48}, {"p": "Sebastian Aho", "t": "CAR", "gp": 33, "g": 18, "pts": 45}, {"p": "Kyle Connor", "t": "WPG", "gp": 36, "g": 25, "pts": 44}, {"p": "Mikko Rantanen", "t": "DAL", "gp": 32, "g": 17, "pts": 42}, {"p": "Jack Eichel", "t": "VGK", "gp": 34, "g": 13, "pts": 42}], "liiga": [{"p": "Daniel Mäkiaho", "t": "HIFK", "gp": 26, "g": 18, "pts": 36}, {"p": "Luke Henman", "t": "Ilves", "gp": 29, "g": 16, "pts": 34}, {"p": "Iiro Pakarinen", "t": "HIFK", "gp": 26, "g": 10, "pts": 27}, {"p": "Felix Robert", "t": "Lukko", "gp": 27, "g": 12, "pts": 25}, {"p": "Andrej Sustr", "t": "Jukurit", "gp": 29, "g": 1, "pts": 25}, {"p": "Jens Lööke", "t": "Ilves", "gp": 29, "g": 9, "pts": 24}, {"p": "Valtteri Ojantakanen", "t": "JYP", "gp": 26, "g": 15, "pts": 23}, {"p": "Jere Väisänen", "t": "Kiekko-Espoo", "gp": 26, "g": 10, "pts": 23}, {"p": "Jacob Hayhurst", "t": "Jukurit", "gp": 29, "g": 7, "pts": 23}, {"p": "Lukas Haudum", "t": "TPS", "gp": 27, "g": 7, "pts": 23}]}, "packs": {"nhl": {"2026-12-19": {"games": [{"id": "bos-njd", "away": "BOS", "home": "NJD", "time": "12:00 PM ET", "goalies": {"BOS": "Michael DiPietro · confirmed", "NJD": "Connor Hellebuyck · expected"}, "note": "", "markets": false}, {"id": "cgy-fla", "away": "CGY", "home": "FLA", "time": "1:00 PM ET", "goalies": {}, "note": "", "markets": false}, {"id": "utah-edm", "away": "UTA", "home": "EDM", "time": "3:30 PM ET", "goalies": {"UTA": "Karel Vejmelka · expected", "EDM": "Tristan Jarry · confirmed"}, "note": "", "markets": false}, {"id": "tbl-tor", "away": "TBL", "home": "TOR", "time": "7:00 PM ET", "goalies": {"TBL": "Dennis Hildeby · expected", "TOR": "Anthony Stolarz · expected"}, "note": "", "markets": false}, {"id": "stl-wsh", "away": "STL", "home": "WSH", "time": "7:00 PM ET", "goalies": {}, "note": "", "markets": false}, {"id": "lak-cbj", "away": "LAK", "home": "CBJ", "time": "7:00 PM ET", "goalies": {}, "note": "", "markets": false}, {"id": "mtl-min", "away": "MTL", "home": "MIN", "time": "7:00 PM ET", "goalies": {}, "note": "", "markets": false}, {"id": "dal-wpg", "away": "DAL", "home": "WPG", "time": "7:00 PM ET", "goalies": {}, "note": "", "markets": false}, {"id": "sjs-van", "away": "SJS", "home": "VAN", "time": "10:00 PM ET", "goalies": {"SJS": "Yaroslav Askarov · expected", "VAN": "Leevi Merilainen · expected"}, "note": "SJS -1.5 · O/U 6.5", "markets": false}], "props": [{"id": "n-celebrini", "player": "Macklin Celebrini", "team": "SJS", "opp": "@ VAN", "market": "1+ Point", "cat": "Points", "odds": 1.21, "l10": 10, "book": "Fanatics", "note": "Point in 27 of 36 this season"}, {"id": "n-geekie", "player": "Morgan Geekie", "team": "BOS", "opp": "@ NJD", "market": "Over 1.5 Shots on Goal", "cat": "Shots", "odds": 1.53, "l10": 8, "book": "StatPick board", "note": "-190 price"}, {"id": "n-hischier", "player": "Nico Hischier", "team": "NJD", "opp": "vs BOS", "market": "Over 2.5 Shots on Goal", "cat": "Shots", "odds": 2.27, "l10": 4, "book": "StatPick board", "note": "+127 price"}, {"id": "n-fantilli", "player": "Adam Fantilli", "team": "CBJ", "opp": "vs LAK", "market": "Over 2.5 Shots on Goal", "cat": "Shots", "odds": 2.08, "l10": 3, "book": "StatPick board", "note": "+108 price"}, {"id": "n-kyrou", "player": "Jordan Kyrou", "team": "STL", "opp": "@ WSH", "market": "Under 1.5 Shots on Goal", "cat": "Shots", "odds": 2.33, "l10": 8, "book": "Betravon", "note": "Price implied from a 43% listing"}], "analyst": [{"id": "a-serg", "label": "Mikhail Sergachev 2+ shots", "game": "UTA @ EDM", "src": "Covers"}, {"id": "a-kuch", "label": "Nikita Kucherov 2+ points", "game": "TBL @ TOR", "src": "Covers"}, {"id": "a-lhut", "label": "Lane Hutson 2+ shots", "game": "MTL @ MIN", "src": "Covers"}, {"id": "a-guen", "label": "Jake Guentzel anytime goal", "game": "TBL @ TOR", "src": "NHL.com"}, {"id": "a-cagn", "label": "Luca Cagnoni point / assist / PPP", "game": "SJS @ VAN", "src": "NHL.com"}, {"id": "a-mcd", "label": "Connor McDavid 1+ point (90% est.)", "game": "UTA @ EDM", "src": "CreaseChaos"}]}, "2026-12-20": {"games": [{"id": "phi-bos", "away": "PHI", "home": "BOS", "time": "1:00 PM ET", "goalies": {}, "note": "", "markets": false}, {"id": "nyr-nyi", "away": "NYR", "home": "NYI", "time": "7:00 PM ET", "goalies": {}, "note": "", "markets": false}, {"id": "chi-ott", "away": "CHI", "home": "OTT", "time": "—", "goalies": {}, "note": "", "markets": false}, {"id": "dal-wpg2", "away": "DAL", "home": "WPG", "time": "—", "goalies": {}, "note": "", "markets": false}, {"id": "tbl-det", "away": "TBL", "home": "DET", "time": "—", "goalies": {}, "note": "", "markets": false}, {"id": "lak-buf", "away": "LAK", "home": "BUF", "time": "—", "goalies": {}, "note": "", "markets": false}, {"id": "ana-edm", "away": "ANA", "home": "EDM", "time": "—", "goalies": {}, "note": "", "markets": false}, {"id": "nsh-njd", "away": "NSH", "home": "NJD", "time": "—", "goalies": {}, "note": "", "markets": false}], "props": [], "analyst": [], "msg": "Props usually post the morning of the game. Live odds fill this board automatically once the proxy is deployed."}}, "liiga": {"2026-12-20": {"games": [{"id": "jok-sai", "away": "Jokerit", "home": "SaiPa", "time": "13:00 EET", "goalies": {}, "note": "", "markets": true, "hOdds": null, "aOdds": null, "total": 5.5, "oOdds": null, "uOdds": null}], "props": [], "analyst": [], "msg": "Add bookmaker prices by tapping a market, or let the proxy fill them."}}}, "tz": {"nhl": "America/New_York", "liiga": "Europe/Helsinki"}};
+const ENDPOINT = '/api/slate';
+const $ = id => document.getElementById(id);
+const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+
+let league = localStorage.getItem('hp_league') || 'nhl';
+let date = '';
+let live = {};
+let slip = JSON.parse(localStorage.getItem('hp_slip') || '[]');
+let filter = 'All';
+
+function todayIn(tz){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function datesFor(l){ return Object.keys(DATA.packs[l]||{}).sort(); }
+function defaultDate(l){
+  const t = todayIn(DATA.tz[l]); const ds = datesFor(l);
+  if(ds.includes(t)) return t;
+  const next = ds.find(d => d >= t);
+  return next || t;
+}
+function pack(){
+  const base = (DATA.packs[league]||{})[date] || {games:[],props:[],analyst:[],msg:'No embedded data for this date yet. Live odds will load here once the proxy is deployed.'};
+  const lv = live[league+date];
+  if(!lv) return base;
+  return {...base, games: lv.games && lv.games.length ? lv.games : base.games, props: lv.props && lv.props.length ? lv.props : base.props};
+}
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2400); }
+function save(){ localStorage.setItem('hp_slip', JSON.stringify(slip)); }
+
+function modelProb(p){
+  const implied = 100/p.odds;
+  const l10 = p.l10 != null ? p.l10*10 : implied;
+  const prob = 0.5*l10 + 0.5*implied;
+  return {implied, prob, edge: prob-implied};
+}
+function propItems(){
+  return (pack().props||[]).filter(p=>p.odds>1).map(p=>({...p,...modelProb(p)}));
+}
+function legFromProp(p){ return {id:p.id, label:`${p.player} · ${p.market}`, game:`${p.team} ${p.opp||''}`.trim(), odds:p.odds, prob:p.prob}; }
+function inSlip(id){ return slip.some(x=>x.id===id); }
+function toggleLeg(leg){
+  const i = slip.findIndex(x=>x.id===leg.id);
+  if(i>=0) slip.splice(i,1); else slip.push(leg);
+  save(); renderAll();
+}
+function askOdds(label){
+  const v = prompt('Decimal odds for: '+label, '');
+  const n = parseFloat((v||'').replace(',','.'));
+  return n>1 ? n : null;
+}
+
+function renderStats(){
+  const ps = propItems(); const pk = pack();
+  const best = ps.slice().sort((a,b)=>b.edge-a.edge)[0];
+  const plus = ps.filter(p=>p.odds>2).length;
+  const top = (DATA.leaders[league]||[])[0];
+  $('stats').innerHTML = [
+    ['Games',(pk.games||[]).length,'On this date',''],
+    ['Props tracked',ps.length, ps.length?'With posted prices':'None posted yet','blue'],
+    ['Best edge', best?('+'+best.edge.toFixed(1)+'%'):'—', best?best.player+' · '+best.odds.toFixed(2):'—','green'],
+    ['Points leader', top?top.pts:'—', top?top.p+' · '+top.t:'','amber']
+  ].map(s=>`<div class="stat"><div class="k">${s[0]}</div><div class="v ${s[3]}">${s[1]}</div><div class="s">${s[2]}</div></div>`).join('');
+}
+
+function renderProps(){
+  const ps = propItems();
+  const cats = ['All',...new Set(ps.map(p=>p.cat))];
+  if(!cats.includes(filter)) filter='All';
+  $('tabs').innerHTML = cats.map(c=>`<button class="tab ${c===filter?'active':''}" data-c="${c}">${c}</button>`).join('') +
+    `<label class="tg"><input type="checkbox" id="fPlus"${window._plus?' checked':''}> Plus money</label><label class="tg"><input type="checkbox" id="fVal"${window._val?' checked':''}> Value only</label>`;
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{filter=t.dataset.c;renderProps();});
+  $('fPlus').onchange=e=>{window._plus=e.target.checked;renderProps();};
+  $('fVal').onchange=e=>{window._val=e.target.checked;renderProps();};
+  const rows = ps.filter(p=>(filter==='All'||p.cat===filter)&&(!window._plus||p.odds>2)&&(!window._val||p.edge>0));
+  $('propTag').textContent = rows.length+' PROPS';
+  $('rows').innerHTML = rows.length ? rows.map(p=>{
+    const on = inSlip(p.id);
+    const dots = Array.from({length:10},(_,i)=>`<i class="${i<p.l10?'h':''}"></i>`).join('');
+    return `<div class="row ${on?'sel':''}">
+      <div><div class="nm">${p.player}<small>${p.team} ${p.opp||''}</small></div><div class="mk">${p.market}</div><div class="bk">${p.book||''}${p.note?' · '+p.note:''}</div></div>
+      <div><div class="big green">${p.odds.toFixed(2)}</div><div class="mini">${p.odds>2?'plus money':'favourite'}</div></div>
+      <div class="hm"><div class="big">${p.prob.toFixed(1)}%</div></div>
+      <div class="hm"><div class="big" style="font-size:13px">${p.l10}/10</div><div class="dots">${dots}</div></div>
+      <div class="hm"><div class="big" style="font-size:13px;color:#a9bdd7">${p.implied.toFixed(1)}%</div></div>
+      <div class="hm"><div class="big ${p.edge>=0?'green':'amber'}" style="font-size:13px">${p.edge>=0?'+':''}${p.edge.toFixed(1)}%</div></div>
+      <div><button class="addb ${on?'on':''}" data-id="${p.id}">${on?'Added':'Add'}</button></div>
+    </div>`;
+  }).join('') : `<div class="empty">${pack().msg || 'No props match these filters.'}</div>`;
+  $('rows').querySelectorAll('.addb').forEach(b=>b.onclick=()=>{
+    const p = ps.find(x=>x.id===b.dataset.id); if(p) toggleLeg(legFromProp(p));
+  });
+}
+
+function renderAnalyst(){
+  const a = pack().analyst||[];
+  $('analystPanel').style.display = a.length ? '' : 'none';
+  $('analyst').innerHTML = a.map(x=>`<div class="pk"><div><b>${x.label}</b><small>${x.game} · ${x.src}</small></div><button class="addb ${inSlip(x.id)?'on':''}" data-a="${x.id}">${inSlip(x.id)?'Added':'Add with odds'}</button></div>`).join('');
+  $('analyst').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const x = a.find(y=>y.id===b.dataset.a); if(!x) return;
+    if(inSlip(x.id)){ slip=slip.filter(s=>s.id!==x.id); save(); renderAll(); return; }
+    const o = askOdds(x.label); if(!o) return;
+    slip.push({id:x.id,label:x.label,game:x.game,odds:o,prob:null}); save(); renderAll();
+  });
+}
+
+function marketBtn(g,key,lab,odds,label){
+  const id = g.id+'-'+key; const on = inSlip(id);
+  return `<button class="obtn ${on?'on':''}" data-g="${g.id}" data-k="${key}"><small>${lab}</small>${odds?odds.toFixed(2):'—'}</button>`;
+}
+function renderGames(){
+  const gs = pack().games||[];
+  $('gTitle').textContent = league==='nhl' ? 'Tonight\'s NHL Games' : 'Liiga Matches';
+  $('gTag').textContent = gs.length+' GAMES';
+  $('games').innerHTML = gs.length ? gs.map(g=>{
+    const gl = Object.entries(g.goalies||{}).map(([t,n])=>`<div class="gl"><b>${t}</b><span>${n}</span></div>`).join('');
+    const mk = g.markets ? `<div class="ob">${marketBtn(g,'H',g.home+' ML',g.hOdds)}${marketBtn(g,'A',g.away+' ML',g.aOdds)}${marketBtn(g,'O','Over '+g.total,g.oOdds)}${marketBtn(g,'U','Under '+g.total,g.uOdds)}</div>` : '';
+    return `<div class="gc"><div class="gt"><span>${g.away} @ ${g.home}</span><span>${g.time||''}</span></div>${gl||'<div class="gl"><span>Goalies not yet announced</span></div>'}${g.note?`<div class="gn">${g.note}</div>`:''}${mk}</div>`;
+  }).join('') : `<div class="empty">${pack().msg||'No games loaded.'}</div>`;
+  $('games').querySelectorAll('.obtn').forEach(b=>b.onclick=()=>{
+    const g = gs.find(x=>x.id===b.dataset.g); const k=b.dataset.k; const id=g.id+'-'+k;
+    if(inSlip(id)){ slip=slip.filter(s=>s.id!==id); save(); renderAll(); return; }
+    const map={H:[g.home+' ML',g.hOdds],A:[g.away+' ML',g.aOdds],O:['Over '+g.total+' goals',g.oOdds],U:['Under '+g.total+' goals',g.uOdds]};
+    let [label,odds]=map[k]; if(!odds) odds = askOdds(label+' ('+g.away+' @ '+g.home+')'); if(!odds) return;
+    slip.push({id,label,game:g.away+' @ '+g.home,odds,prob:null}); save(); renderAll();
+  });
+}
+
+function renderLeaders(){
+  const ls = DATA.leaders[league]||[];
+  $('leaders').innerHTML = ls.map((p,i)=>`<div class="tr" data-i="${i}"><div class="nu" style="color:#7890ad">${i+1}</div><div><b>${p.p}</b><small>${p.t} · ${p.gp} GP</small></div><div class="nu">${p.g}</div><div class="nu green">${p.pts}</div></div>`).join('');
+  $('bP').innerHTML = ls.map((p,i)=>`<option value="${i}">${p.p} · ${p.t}</option>`).join('');
+  $('leaders').querySelectorAll('.tr').forEach(r=>r.onclick=()=>{$('bP').value=r.dataset.i;$('bM').value='pts';$('bL').value='0.5';updBuilder();});
+  updBuilder();
+}
+function pAtLeast(mu,k){ let c=0; for(let i=0;i<k;i++){ let f=1; for(let j=2;j<=i;j++) f*=j; c+=Math.exp(-mu)*Math.pow(mu,i)/f; } return 1-c; }
+let cur=null;
+function updBuilder(){
+  const ls = DATA.leaders[league]||[]; const p = ls[parseInt($('bP').value||0)]; if(!p) return;
+  const m=$('bM').value, line=parseFloat($('bL').value);
+  const rate=(m==='pts'?p.pts:p.g)/p.gp; const prob=pAtLeast(rate,Math.floor(line)+1)*100;
+  $('bPr').textContent=prob.toFixed(1)+'%'; $('bF').textContent=(100/prob).toFixed(2); $('bR').textContent=rate.toFixed(2);
+  cur={p,m,line,prob,fair:100/prob};
+}
+$('bAdd').onclick=()=>{
+  if(!cur) return; const bo=parseFloat($('bO').value); const odds = bo>1?bo:cur.fair;
+  const id='b-'+cur.p.p+'-'+cur.m+'-'+cur.line+'-'+league+date;
+  if(inSlip(id)){ toast('Already on slip'); return; }
+  slip.push({id,label:`${cur.p.p} · Over ${cur.line} ${cur.m==='pts'?'points':'goals'}`,game:`${cur.p.t} · ${bo>1?'book odds':'model fair odds'}`,odds,prob:cur.prob});
+  save(); renderAll(); toast('Added to slip');
+};
+['bP','bM','bL'].forEach(i=>$(i).onchange=updBuilder);
+
+function renderSlip(){
+  $('cnt').textContent = slip.length+(slip.length===1?' leg':' legs');
+  $('legs').innerHTML = slip.length ? slip.map(s=>`<div class="leg"><div><b>${s.label}</b><small>${s.game} · ${s.odds.toFixed(2)}</small></div><span class="rm" data-r="${s.id}">✕</span></div>`).join('') : '<div class="empty">Tap Add on any prop or market to build a slip.</div>';
+  $('legs').querySelectorAll('.rm').forEach(x=>x.onclick=()=>{slip=slip.filter(s=>s.id!==x.dataset.r);save();renderAll();});
+  const dec = slip.reduce((a,s)=>a*s.odds,1);
+  const prob = slip.reduce((a,s)=>a*((s.prob!=null?s.prob:100/s.odds)/100),1)*100;
+  const stake = parseFloat($('stake').value)||0;
+  $('cOdds').textContent = slip.length?dec.toFixed(2):'—';
+  $('cProb').textContent = slip.length?prob.toFixed(2)+'%':'—';
+  $('pay').textContent = (slip.length?dec*stake:0).toFixed(2);
+  const games = slip.map(s=>s.game.split(' · ')[0]);
+  $('warn').style.display = new Set(games).size < games.length ? 'block' : 'none';
+}
+$('stake').oninput=renderSlip;
+$('clear').onclick=()=>{slip=[];save();renderAll();};
+$('bestValue').onclick=()=>{
+  const top = propItems().filter(p=>p.edge>0).sort((a,b)=>b.edge-a.edge).slice(0,3);
+  if(!top.length){ toast('No positive-edge props on this date'); return; }
+  slip = top.map(legFromProp); save(); renderAll();
+};
+$('bestPlus').onclick=()=>{
+  const top = propItems().filter(p=>p.odds>2&&p.edge>0).sort((a,b)=>b.odds-a.odds).slice(0,3);
+  if(!top.length){ toast('No plus-money value props on this date'); return; }
+  slip = top.map(legFromProp); save(); renderAll();
+};
+
+function renderAll(){
+  $('sub').textContent = (league==='nhl'?'NHL':'Liiga')+' · '+date+' · decimal odds · L10 hit rates · shared bet slip';
+  renderStats(); renderProps(); renderAnalyst(); renderGames(); renderSlip();
+}
+
+function setStatus(state,text){ $('ld').className='ld'+(state?' '+state:''); $('ls').textContent=text; }
+async function fetchLive(){
+  setStatus('','Connecting…');
+  try{
+    const r = await fetch(`${ENDPOINT}?league=${league}&date=${date}`,{cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    const props = (d.props||[]).filter(x=>x.decimal>1).map((x,i)=>({
+      id:'L'+league+date+i, player:x.player, team:x.team||'', opp:x.opp||'', market:x.label||x.market,
+      cat:x.cat||'Props', odds:Number(x.decimal), l10:x.l10!=null?x.l10:null, book:x.book||'live', note:''
+    }));
+    const base = (DATA.packs[league]||{})[date];
+    // merge live odds into embedded props when player + category match
+    if(base){
+      let n=0;
+      base.props.forEach(bp=>{
+        const m=(d.props||[]).find(x=>norm(x.player)===norm(bp.player) && (x.cat||'')===bp.cat && (x.line==null||bp.market.includes(String(x.line))));
+        if(m && m.decimal>1){ bp.odds=Number(m.decimal); bp.book=m.book||'live'; n++; }
+      });
+      live[league+date] = {games:d.games||[], props:[]};
+      setStatus('on','Live · '+n+' matched');
+    } else {
+      live[league+date] = {games:d.games||[], props: props.filter(p=>p.l10!=null)};
+      setStatus('on','Live · '+(d.props||[]).length+' props');
+    }
+    renderAll();
+  }catch(e){ setStatus('err','Embedded data'); }
+}
+
+function setDate(d,fetchIt=true){ date=d; $('date').value=d; renderAll(); if(fetchIt) fetchLive(); }
+function shift(n){ const t=new Date(date+'T12:00:00Z'); t.setUTCDate(t.getUTCDate()+n); setDate(t.toISOString().slice(0,10)); }
+$('league').value=league;
+$('league').onchange=e=>{league=e.target.value;localStorage.setItem('hp_league',league);filter='All';renderLeaders();setDate(defaultDate(league));};
+$('date').onchange=e=>e.target.value&&setDate(e.target.value);
+$('prev').onclick=()=>shift(-1); $('next').onclick=()=>shift(1);
+$('today').onclick=()=>setDate(defaultDate(league));
+$('refresh').onclick=fetchLive;
+
+renderLeaders();
+setDate(defaultDate(league));
+setInterval(fetchLive,60000);
+</script>
+</body>
+</html>

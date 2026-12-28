@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "functions": {
+    "api/slate.js": {
+      "maxDuration": 30
+    }
+  }
+}
